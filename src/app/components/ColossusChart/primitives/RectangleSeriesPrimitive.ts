@@ -15,6 +15,7 @@ const HOVER_ALPHA_MULTIPLIER = 2.5;
  * Represents a single rectangle marker with two points and a color
  */
 export interface RectangleMarker {
+  adviceId?: string;
   p1: {
     time: UTCTimestamp;
     price: number;

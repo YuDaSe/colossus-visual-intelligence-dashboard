@@ -22,6 +22,7 @@ export interface ChartNewsSentiment {
 }
 
 export interface ChartTradeSetupAdvice {
+  adviceId?: string;
   hightBoundaryPrice: number;
   lowBoundaryPrice: number;
   startTime: number;

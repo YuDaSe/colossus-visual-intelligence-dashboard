@@ -2,6 +2,7 @@ import { OhlcData } from "lightweight-charts";
 import GridSetupAdvice from "../schemas/grid-setup-advice";
 
 export interface TradeSetupAdvice {
+  adviceId?: string;
   hightBoundaryPrice: number;
   lowBoundaryPrice: number;
   startTime: number;
