@@ -27,12 +27,17 @@ export function mapGridSetupAdvicesToChart(
 ) {
   return gridSetupAdvices.map((advice, index) => {
     const nextAdvice = gridSetupAdvices[index + 1];
+    
+    const gridSettings =
+      advice.canGoShortRecommendationFrom1to10 > 7
+        ? advice.shortGridSettings
+        : advice.longGridSettings;
 
     return {
-      hightBoundaryPrice:
-        Number(advice.longGridSettings?.hightBoundaryPrice) || 0,
-      lowBoundaryPrice: Number(advice.longGridSettings?.lowBoundaryPrice) || 0,
-      numGrids: Number(advice.longGridSettings?.numberOfGridLevels) || 0,
+      adviceId: advice._id.toString(),
+      hightBoundaryPrice: Number(gridSettings?.hightBoundaryPrice) || 0,
+      lowBoundaryPrice: Number(gridSettings?.lowBoundaryPrice) || 0,
+      numGrids: Number(gridSettings?.numberOfGridLevels) || 0,
       startTime: getChartTime(advice.createdAt),
       endTime: nextAdvice
         ? getChartTime(nextAdvice.createdAt)
@@ -41,7 +46,7 @@ export function mapGridSetupAdvicesToChart(
               CANDLE_INTERVALS_SECONDS[CANDLE_INTERVALS.FOUR_HOURS] * 1000,
           ),
       sentiment:
-        advice.shouldCloseOpenLongGridsRecommendationFrom1to10 > 7
+        advice.canGoShortRecommendationFrom1to10 > 7
           ? SENTIMENTS.BEARISH
           : advice.canGoLongRecommendationFrom1to10 > 7
             ? SENTIMENTS.BULLISH
@@ -87,6 +92,7 @@ export function mapNewsSentimentsToRectangleMarkers(
  */
 export function mapTradeAdviceToRectangleMarkers(
   gridSetupAdvices: Array<{
+    adviceId?: string;
     hightBoundaryPrice: number;
     lowBoundaryPrice: number;
     startTime: number;
@@ -105,11 +111,12 @@ export function mapTradeAdviceToRectangleMarkers(
   };
 
   return gridSetupAdvices.map((advice) => {
-    const color = mergedColors[
-      advice.sentiment as keyof typeof mergedColors
-    ] || mergedColors[SENTIMENTS.NEUTRAL]!;
+    const color =
+      mergedColors[advice.sentiment as keyof typeof mergedColors] ||
+      mergedColors[SENTIMENTS.NEUTRAL]!;
 
     return {
+      adviceId: advice.adviceId,
       p1: {
         time: advice.startTime as UTCTimestamp,
         price: advice.lowBoundaryPrice,
@@ -122,4 +129,3 @@ export function mapTradeAdviceToRectangleMarkers(
     };
   });
 }
-

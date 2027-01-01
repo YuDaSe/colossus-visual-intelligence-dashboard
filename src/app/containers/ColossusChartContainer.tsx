@@ -18,6 +18,7 @@ import { TradeSetupAdvice } from "../data/database/db-services/grid-setup-advice
 import { InflationRate } from "../data/database/db-services/us-inflation-rate.service";
 import { runHardcoreBackTest } from "@/utils/grid-backtest";
 import { adviceCorridorReducer } from "@/utils/advice-corridor-reducer";
+import { calculateGridAnalytics } from "@/utils/grid-analitics";
 import ChartSettings from "../components/ChartSettings";
 import ChartProfitOverlay from "../components/ChartProfitOverlay";
 import AddInflationRateForm from "../components/AddInflationRateForm";
@@ -143,7 +144,14 @@ const ColossusChartContainer = ({
     ],
   );
 
-  const { sma50, ema9, crossOvers, turnDowns, atr14 } = useMemo(() => {
+  const { longBets, shortBets, total } = useMemo(
+    () => calculateGridAnalytics(corridors, shortCorridors),
+    [corridors, shortCorridors],
+  );
+
+  console.log({ longBets, shortBets, total });
+
+  const { sma50, ema9 } = useMemo(() => {
     const sma50 = new SMA(50);
     const ema9 = new EMA(9);
     const atr14 = new ATR(14);
@@ -169,11 +177,7 @@ const ColossusChartContainer = ({
       const ema9Value = ema9.getResult();
       const atr14Value = atr14.getResult();
 
-      if (
-        sma50Value !== null &&
-        ema9Value !== null &&
-        atr14Value !== null
-      ) {
+      if (sma50Value !== null && ema9Value !== null && atr14Value !== null) {
         sma50Sequence[index] = {
           time: candle.time as UTCTimestamp,
           value: sma50Value,
@@ -384,8 +388,6 @@ const ColossusChartContainer = ({
     [gridSetupAdvices, consolidationZoneAdvices],
   );
 
-
-
   return (
     <div style={{ position: "relative", height: "100vh", width: "100vw" }}>
       <TradingMarketBar market={market} onChange={setMarket} />
@@ -396,7 +398,6 @@ const ColossusChartContainer = ({
           settings.showGridSetupAdvices ? mergedGridSetupAdvices : []
         }
         gridSetups={settings.showGridSetups ? gridSetups : []}
-
         gridSetupsColors={{
           bullish: "rgba(100, 255, 150, 0.1)",
           bearish: "rgba(240, 117, 174, 0.2)",

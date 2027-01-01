@@ -11,6 +11,8 @@ import {
   UTCTimestamp,
   LineStyle,
   LineWidth,
+  MouseEventParams,
+  Time,
 } from "lightweight-charts";
 import {
   getChartTime,
@@ -198,6 +200,40 @@ const ColossusChart = ({
       }),
     );
 
+    const handleTradeAdviceClick = (event: MouseEventParams<Time>) => {
+      const point = event.point;
+      if (!point) return;
+
+      const clickedAdvice = normalizedTradeAdviceMarkers.find((marker) => {
+        if (!marker.adviceId) return false;
+
+        const x1 = chart.timeScale().timeToCoordinate(marker.p1.time);
+        const x2 = chart.timeScale().timeToCoordinate(marker.p2.time);
+        const y1 = candlestickSeries.priceToCoordinate(marker.p1.price);
+        const y2 = candlestickSeries.priceToCoordinate(marker.p2.price);
+
+        if (x1 === null || x2 === null || y1 === null || y2 === null) {
+          return false;
+        }
+
+        return (
+          point.x >= Math.min(x1, x2) &&
+          point.x <= Math.max(x1, x2) &&
+          point.y >= Math.min(y1, y2) &&
+          point.y <= Math.max(y1, y2)
+        );
+      });
+
+      if (!clickedAdvice?.adviceId) return;
+
+      console.log(clickedAdvice.adviceId);
+      navigator.clipboard.writeText(clickedAdvice.adviceId).catch((error) => {
+        console.error("Failed to copy advice id to clipboard", error);
+      });
+    };
+
+    chart.subscribeClick(handleTradeAdviceClick);
+
     // Grid setup corridors (long + short, pre-filtered by container)
     if (gridSetups.length > 0) {
       const corridorColorOverrides: Record<string, string> = {};
@@ -371,6 +407,7 @@ const ColossusChart = ({
     });
 
     return () => {
+      chart.unsubscribeClick(handleTradeAdviceClick);
       chartRef.current = null;
       chart.remove();
     };

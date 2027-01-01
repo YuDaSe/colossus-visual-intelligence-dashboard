@@ -22,6 +22,13 @@ const gridSetupAdviceSchema = new mongoose.Schema({
     max: 10,
   },
 
+  canGoShortRecommendationFrom1to10: {
+    type: Number,
+    required: true,
+    min: 1,
+    max: 10,
+  },
+
   // Long grid settings
   longGridSettings: {
     entryPrice: {
@@ -36,8 +43,23 @@ const gridSetupAdviceSchema = new mongoose.Schema({
       type: String,
       required: true,
     },
-    gridStepPercent: {
+    numberOfGridLevels: {
       type: Number,
+      required: true,
+    },
+  },
+
+  shortGridSettings: {
+    entryPrice: {
+      type: String,
+      required: true,
+    },
+    hightBoundaryPrice: {
+      type: String,
+      required: true,
+    },
+    lowBoundaryPrice: {
+      type: String,
       required: true,
     },
     numberOfGridLevels: {
@@ -62,7 +84,9 @@ const gridSetupAdviceSchema = new mongoose.Schema({
   },
 });
 
-export type TGridSetupAdvice = InferSchemaType<typeof gridSetupAdviceSchema>;
+export type TGridSetupAdvice = InferSchemaType<typeof gridSetupAdviceSchema> & {
+  _id: mongoose.Types.ObjectId;
+};
 
 const GridSetupAdvice =
   mongoose.models.GridSetupAdvice ||
